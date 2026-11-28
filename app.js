@@ -1,13 +1,13 @@
 (() => {
   "use strict";
   // ---------- state ----------
-  let Q = [], TOPICS = [], REPO_MINE = [];
+  let Q = [], TOPICS = [], REPO_MINE = [], ROADMAP = { phases: [], lcNames: {} };
   let state = { solved: {}, star: {}, read: {}, custom: [] };
   let revealed = {}, cur = null, tab = "hints", view = "practice", openTopic = null, mode = "view";
   const filt = { q: "", topic: "", diff: "", kind: "", status: "" };
   const $ = id => document.getElementById(id);
   const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-  const GROUP_ORDER = ["Cracking the interview", "Foundations", "Linear structures", "Hashing", "Searching and sorting", "Trees", "Graphs", "Algorithm design", "Interview patterns"];
+  const GROUP_ORDER = ["Cracking the interview", "Python fundamentals", "Object-oriented programming", "Foundations", "Linear structures", "Hashing", "Searching and sorting", "Trees", "Graphs", "Algorithm design", "Interview patterns"];
   const secOf = n => n <= 2 ? "Big O" : n <= 21 ? "Linked Lists" : n <= 35 ? "Doubly Linked Lists" : n <= 49 ? "Stacks & Queues" : n <= 52 ? "Trees (BST)" : n <= 66 ? "Hash Tables & Sets" : n <= 70 ? "Graphs" : n <= 78 ? "Heaps" : n <= 84 ? "Recursive BST" : n <= 90 ? "Tree Traversal" : n <= 96 ? "Basic Sorts" : n <= 99 ? "Merge Sort" : n <= 101 ? "Quick Sort" : "Other Interview Questions";
   const SECTION = x => x.kind === "Mine" ? "My added questions" : x.kind === "LeetCode" ? "My LeetCode practice" : "Course: " + secOf(x.n);
   const KIND_LABEL = { Mine: "Added by me", LeetCode: "LeetCode", Interview: "Interview", Coding: "Coding" };
@@ -114,6 +114,7 @@
     fillTopicFilter();
     if (view === "practice") render();
     if (view === "learn") renderLearn();
+    if (view === "guide") renderGuide();
     stats();
   }
   function fillTopicFilter() {
@@ -197,7 +198,7 @@
   function toggle(kind, id, val) {
     const map = kind === "done" ? state.solved : state.star;
     if (val ?? !map[id]) map[id] = true; else delete map[id];
-    save(); if (view === "practice") render(); stats(); if (cur && cur.id === id) syncDrawerChecks();
+    save(); if (view === "practice") render(); if (view === "guide") renderGuide(); stats(); if (cur && cur.id === id) syncDrawerChecks();
   }
   $("main").addEventListener("click", e => {
     const li = e.target.closest(".item"); if (!li) return;
@@ -424,6 +425,42 @@
     if (e.target.id === "readChk") { if (e.target.checked) state.read[openTopic] = true; else delete state.read[openTopic]; save(); stats(); }
   });
 
+  // ---------- guide / roadmap ----------
+  const guideOpen = new Set([0, 1]);
+  function renderGuide() {
+    const P = ROADMAP.phases; if (!P.length) return;
+    const tById = id => TOPICS.find(t => t.id === id);
+    const allT = [...new Set(P.flatMap(p => p.topics))], allL = [...new Set(P.flatMap(p => p.lc))];
+    const tDone = allT.filter(id => state.read[id]).length, lDone = allL.filter(solvedLc).length;
+    $("gTopics").textContent = `${tDone}/${allT.length}`;
+    $("gLc").textContent = `${lDone}/${allL.length}`;
+    $("gTrack").innerHTML = `<i class="e" style="width:${(tDone + lDone) / (allT.length + allL.length) * 100}%"></i>`;
+    const doneP = P.filter(p => p.topics.every(id => state.read[id])).length;
+    $("gTxt").textContent = `${doneP} of ${P.length} phases with every lesson understood`;
+    $("roadmap").innerHTML = P.map((p, i) => {
+      const tR = p.topics.filter(id => state.read[id]).length, lS = p.lc.filter(solvedLc).length, complete = p.topics.length && tR === p.topics.length;
+      const lcChip = n => { const ok = solvedLc(n), q = Q.find(x => x.lc === n), name = ROADMAP.lcNames[n] || ""; 
+        return q ? `<button class="chip${ok ? " ok" : ""}" data-q="${esc(q.id)}">${ok ? "✓ " : ""}${n} ${esc(name)}</button>`
+          : `<a class="chip" href="https://leetcode.com/problemset/?search=${n}" target="_blank" rel="noopener">${n} ${esc(name)} ↗</a>`; };
+      return `<li><details class="phase${complete ? " complete" : ""}" data-i="${i}"${guideOpen.has(i) ? " open" : ""}>
+        <summary><span class="pn">${complete ? "✓" : i}</span><span><div class="ph-t">${esc(p.title)}</div><div class="ph-m">${esc(p.weeks)} · ${esc(p.level)}</div></span><span class="ph-p">${tR}/${p.topics.length} lessons${p.lc.length ? ` · ${lS}/${p.lc.length} LeetCode` : ""}</span></summary>
+        <div class="ph-body">
+          <p class="goal">${esc(p.goal)}</p>
+          ${p.watch.length ? `<div><h5>Watch in the courses</h5><ul>${p.watch.map(([c, w]) => `<li><b>${esc(c)}:</b> ${esc(w)}</li>`).join("")}</ul></div>` : ""}
+          <div><h5>Read in Learn</h5><div class="chips">${p.topics.map(id => { const t = tById(id); return t ? `<button class="chip${state.read[id] ? " ok" : ""}" data-t="${id}">${state.read[id] ? "✓ " : ""}${esc(t.title)}</button>` : ""; }).join("")}</div></div>
+          ${p.practice.length ? `<div><h5>Practise in this app</h5><div class="chips">${p.practice.map(id => { const x = Q.find(y => y.id === id); return x ? `<button class="chip${state.solved[id] ? " ok" : ""}" data-q="${esc(id)}">${state.solved[id] ? "✓ " : ""}${x.kind === "LeetCode" ? "" : "#" + x.n + " "}${esc(x.title)}</button>` : ""; }).join("")}</div></div>` : ""}
+          ${p.lc.length ? `<div><h5>Then on LeetCode</h5><div class="chips">${p.lc.map(lcChip).join("")}</div></div>` : ""}
+          <div><h5>You're ready to move on when</h5><ul>${p.ready.map(r => `<li>${inline(r)}</li>`).join("")}</ul></div>
+          <div class="tip">${esc(p.tip)}</div>
+        </div></details></li>`;
+    }).join("");
+  }
+  $("roadmap").addEventListener("toggle", e => { const d = e.target.closest("details"); if (d) { const i = +d.dataset.i; d.open ? guideOpen.add(i) : guideOpen.delete(i); } }, true);
+  $("roadmap").addEventListener("click", e => {
+    const t = e.target.closest("[data-t]"); if (t) { e.preventDefault(); return setHash("t-" + t.dataset.t); }
+    const q = e.target.closest("[data-q]"); if (q) { e.preventDefault(); return open(q.dataset.q); }
+  });
+
   // ---------- routing ----------
   function setHash(h, replace) {
     try {
@@ -444,7 +481,7 @@
     if (!$("drawer").hidden && mode === "view") { showDrawer(false); cur = null; }
     if ((m = /^t-([\w-]+)$/.exec(h))) { showView("learn"); renderTopic(m[1]); return; }
     if (h === "learn") { showView("learn"); openTopic = null; $("learnList").hidden = false; $("topicPage").hidden = true; renderLearn(); return; }
-    if (h === "guide") { showView("guide"); return; }
+    if (h === "guide") { showView("guide"); renderGuide(); return; }
     showView("practice"); render();
   }
   window.addEventListener("hashchange", route);
@@ -455,7 +492,8 @@
 
   // ---------- boot ----------
   const getJSON = (u, fallback) => fetch(u).then(r => r.ok ? r.json() : fallback).catch(() => fallback);
-  Promise.all([getJSON("data/questions.json", null), getJSON("data/topics.json", []), getJSON("data/my-questions.json", [])]).then(([qs, ts, mine]) => {
+  Promise.all([getJSON("data/questions.json", null), getJSON("data/topics.json", []), getJSON("data/my-questions.json", []), getJSON("data/roadmap.json", null)]).then(([qs, ts, mine, rm]) => {
+    if (rm) ROADMAP = rm;
     if (!qs) { $("main").innerHTML = '<p class="empty">The question list didn\'t load. Reload the page to try again.</p>'; return; }
     BASE = qs.filter(x => x.kind === "LeetCode").concat(qs.filter(x => x.kind !== "LeetCode"));
     TOPICS = ts; REPO_MINE = Array.isArray(mine) ? mine : [];

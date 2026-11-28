@@ -181,6 +181,24 @@ form.qform textarea{font-family:var(--mono);font-size:13px;min-height:90px;resiz
 .steps>li{counter-increment:s;position:relative;padding-left:38px;margin:0 0 14px}
 .steps>li::before{content:counter(s);position:absolute;left:0;top:0;width:26px;height:26px;border-radius:50%;background:var(--accent-soft);color:var(--accent);font-weight:700;display:grid;place-items:center;font-size:13px}
 .prose li:has(> .chip),.prose li:has(> a.chip){list-style:none;margin-left:-22px;display:flex;flex-wrap:wrap;gap:6px}
+/* roadmap */
+.guide{max-width:820px}
+ol.phases{list-style:none;margin:24px 0 0;padding:0;display:grid;gap:14px;counter-reset:ph}
+.phase{background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.phase>summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:12px;align-items:center;padding:14px 16px}
+.phase>summary::-webkit-details-marker{display:none}
+.phase .pn{width:34px;height:34px;border-radius:50%;background:var(--accent-soft);color:var(--accent);font-weight:700;display:grid;place-items:center;font-variant-numeric:tabular-nums}
+.phase.complete .pn{background:var(--easy-soft);color:var(--easy)}
+.phase .ph-t{font-family:var(--display);font-weight:600;font-size:17px;line-height:1.25}
+.phase .ph-m{font-size:12px;color:var(--muted);font-family:var(--mono);margin-top:2px}
+.phase .ph-p{font-size:12px;color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums}
+.phase .ph-body{padding:0 16px 16px 68px;display:grid;gap:14px}
+.phase h5{margin:0 0 6px;font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.phase .goal{font-size:15px;margin:0}
+.phase ul{margin:0;padding-left:18px}
+.phase .tip{background:var(--accent-soft);border-radius:8px;padding:10px 12px;font-size:14px}
+.howto-h{font-family:var(--display);font-size:24px;margin:40px 0 4px}
+@media (max-width:560px){.phase .ph-body{padding-left:16px}.phase>summary{grid-template-columns:34px minmax(0,1fr)}.phase .ph-p{grid-column:2}}
 </style>
 </head>
 <body>
@@ -237,7 +255,7 @@ form.qform textarea{font-family:var(--mono);font-size:13px;min-height:90px;resiz
     <header class="top">
       <div class="eyebrow">Beginner-friendly notes · both courses + interview essentials</div>
       <h1>Learn</h1>
-      <p class="sub">Every topic from both courses explained in plain language, with a complexity table, Python code, common mistakes, interview tips and links to practice questions. Start with the interview playbook, then work through the groups in order.</p>
+      <p class="sub">Every topic from both courses explained in plain language, with a complexity table, Python code, common mistakes, interview tips and links to practice questions. For the order to learn them in, follow the roadmap in the Guide tab.</p>
       <div class="stats"><div class="stat"><b id="lDone">0</b><span>topics understood</span></div></div>
     </header>
     <div class="lgroups" id="lgroups"></div>
@@ -247,11 +265,18 @@ form.qform textarea{font-family:var(--mono);font-size:13px;min-height:90px;resiz
 
 <!-- ============ GUIDE ============ -->
 <section class="view" id="v-guide" hidden>
-  <div class="wrap"><div class="guide prose">
-    <div class="eyebrow">How to use this app</div>
-    <h1>Guide</h1>
-    <p class="lede">This app has three parts. <b>Practice</b> holds every question with hints, pseudocode and solutions. <b>Learn</b> explains each topic from scratch. This <b>Guide</b> explains how to keep adding the questions you solve.</p>
-
+  <div class="wrap"><div class="guide">
+    <div class="eyebrow">Beginner to job ready · Python, OOP and DSA</div>
+    <h1>The roadmap</h1>
+    <p class="sub">A complete path from your first line of Python to cracking DSA rounds at top product companies, built from both Udemy courses plus what interviews add on top. Work through the phases in order. Each one says what to watch, what to read in Learn, what to practise here and on LeetCode, and how to know you're ready to move on.</p>
+    <div class="stats">
+      <div class="stat"><b id="gTopics">0</b><span>lessons understood</span></div>
+      <div class="stat"><b id="gLc">0</b><span>roadmap problems solved</span></div>
+      <div class="bar"><div class="track" id="gTrack"></div><small id="gTxt"></small></div>
+    </div>
+    <ol class="phases" id="roadmap"><li class="empty">Loading the roadmap…</li></ol>
+    <div class="prose" id="howto">
+    <h2 class="howto-h">Using this app</h2>
     <h3>The practice routine</h3>
     <ol class="steps">
       <li>Pick a topic in <b>Learn</b> and read it. Tick "I understand this topic" when it makes sense.</li>
@@ -296,6 +321,7 @@ form.qform textarea{font-family:var(--mono);font-size:13px;min-height:90px;resiz
 
     <h3>Difficulty labels</h3>
     <p>LeetCode problems use LeetCode's own label. Course exercises are labelled by how hard the exercise itself is, which is sometimes easier than the related LeetCode problem (for example, writing one method of a linked list class).</p>
+    </div>
   </div></div>
 </section>
 

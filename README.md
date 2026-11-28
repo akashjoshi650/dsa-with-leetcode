@@ -3,8 +3,8 @@
 A small offline-first web app (PWA) for practising data structures and algorithms in Python.
 
 - **Practice**: all 108 coding exercises from the Udemy course *Data Structures & Algorithms in Python*, my LeetCode practice history, and questions I add myself. Each one has hints (revealed one at a time), pseudocode and a full Python solution. Duplicates between the course and LeetCode are cross-linked.
-- **Learn**: 36 beginner-friendly topic notes covering both courses (*DSA in Python* and *In-Depth DSA using Python*) plus the interview patterns top companies ask about: two pointers, sliding window, prefix sums, intervals, tries, union-find, topological sort, DP, backtracking and more. Each topic has a complexity table, Python code, common mistakes, interview tips and links to practice questions.
-- **Guide**: how to use the app, add questions and back up progress.
+- **Learn**: 46 beginner-friendly lessons: Python fundamentals and OOP A to Z, plus every topic from both courses (*DSA in Python* and *In-Depth DSA using Python*) plus the interview patterns top companies ask about: two pointers, sliding window, prefix sums, intervals, tries, union-find, topological sort, DP, backtracking and more. Each topic has a complexity table, Python code, common mistakes, interview tips and links to practice questions.
+- **Guide**: a 14-phase roadmap from beginner to job ready (what to watch in each course, what to read, what to practise here and on LeetCode, and when you are ready to move on), plus how to use the app and add your own questions.
 
 Progress (solved, revisit, topics understood) and added questions are stored in the browser (`localStorage`). Use **Back up my data** to save a JSON file and **Restore backup** to load it on another device.
 
@@ -55,6 +55,7 @@ Each entry looks like this:
 | `app.js` | All app logic (rendering, routing, storage, add/edit form) |
 | `data/questions.json` | Course exercises and LeetCode history |
 | `data/topics.json` | Learn tab content |
+| `data/roadmap.json` | Guide tab roadmap phases |
 | `data/my-questions.json` | Your own questions, shipped with the app |
 | `sw.js` | Service worker for offline use |
 | `manifest.webmanifest`, `icons/` | PWA install metadata and icons |
