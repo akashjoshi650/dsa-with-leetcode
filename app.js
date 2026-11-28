@@ -77,13 +77,29 @@
     return esc(s).replace(/`([^`]+)`/g, "<code>$1</code>").replace(/\*\*([^*]+)\*\*/g, "<b>$1</b>").replace(/\*([^*]+)\*/g, "<i>$1</i>");
   }
   function md(src, opts = {}) {
-    const lines = src.split("\n"); let html = "", list = null, para = [];
+    const lines = src.split("\n"); let html = "", list = null, para = [], fence = null, table = null, flang = "";
+    const emitFence = () => { html += flang === "text" ? `<pre class="diagram">${esc(fence.join("\n"))}</pre>` : codeBox(fence.join("\n")); fence = null; };
     const flushP = () => { if (para.length) { html += "<p>" + inline(para.join(" ")) + "</p>"; para = []; } };
     const closeL = () => { if (list) { html += `</${list}>`; list = null; } };
+    const closeT = () => { if (table) { const [head, ...rows] = table; html += `<div class="cxwrap"><table class="mdt"><thead><tr>${head.map(c => `<th>${inline(c)}</th>`).join("")}</tr></thead><tbody>${rows.map(r => `<tr>${r.map(c => `<td>${inline(c)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`; table = null; } };
     for (const raw of lines) {
+      if (fence !== null) {
+        if (/^```/.test(raw.trim())) emitFence(); else fence.push(raw);
+        continue;
+      }
       const line = raw.replace(/\s+$/, "");
       let m;
+      if (/^```/.test(line.trim())) { flushP(); closeL(); closeT(); flang = line.trim().slice(3).trim(); fence = []; continue; }
+      if (/^\|.*\|$/.test(line.trim())) {
+        flushP(); closeL();
+        const cells = line.trim().slice(1, -1).split("|").map(c => c.trim());
+        if (cells.every(c => /^:?-{2,}:?$/.test(c))) continue;
+        (table = table || []).push(cells); continue;
+      }
+      closeT();
+      if ((m = /^>\s?(.*)/.exec(line))) { flushP(); closeL(); html += `<div class="callout">${inline(m[1])}</div>`; continue; }
       if (!line.trim()) { flushP(); closeL(); continue; }
+      if ((m = /^####\s+(.*)/.exec(line))) { flushP(); closeL(); html += "<h4>" + inline(m[1]) + "</h4>"; continue; }
       if ((m = /^###\s+(.*)/.exec(line))) { flushP(); closeL(); html += "<h3>" + inline(m[1]) + "</h3>"; continue; }
       if ((m = /^(\s*)-\s+(.*)/.exec(line)) || (m = /^(\s*)\d+\.\s+(.*)/.exec(line))) {
         flushP();
@@ -95,7 +111,8 @@
       }
       closeL(); para.push(line.trim());
     }
-    flushP(); closeL();
+    if (fence) emitFence();
+    flushP(); closeL(); closeT();
     return html;
   }
 
@@ -410,6 +427,7 @@
       ${t.pitfalls.length ? `<div class="panel"><h4>Common mistakes</h4><ul class="prose">${t.pitfalls.map(p => `<li>${inline(p)}</li>`).join("")}</ul></div>` : ""}
       ${t.interview.length ? `<div class="panel"><h4>In the interview</h4><ul class="prose">${t.interview.map(p => `<li>${inline(p)}</li>`).join("")}</ul></div>` : ""}
       ${prac.length ? `<div class="panel"><h4>Practise it here</h4><div class="chips">${prac.map(x => `<button class="chip${state.solved[x.id] ? " ok" : ""}" data-q="${esc(x.id)}">${state.solved[x.id] ? "✓ " : ""}${x.kind === "LeetCode" ? "" : x.kind === "Mine" ? "" : "#" + x.n + " "}${esc(x.title)}</button>`).join("")}</div></div>` : ""}
+      ${t.qa && t.qa.length ? `<div class="panel"><h4>Check yourself (${t.qa.length} questions)</h4><div class="qa">${t.qa.map(([q, a], i) => `<details><summary><b>${i + 1}.</b> ${inline(q)}</summary><div class="prose">${md(a)}</div></details>`).join("")}</div></div>` : ""}
       <label class="understood"><input type="checkbox" class="chk" id="readChk" ${state.read[t.id] ? "checked" : ""}> I understand this topic</label>
       <div class="topicnav">${prev ? `<button class="btn ghost" data-t="${prev.id}">← ${esc(prev.title)}</button>` : "<span></span>"}${next ? `<button class="btn ghost" data-t="${next.id}">${esc(next.title)} →</button>` : ""}</div>`;
     $("learnList").hidden = true; $("topicPage").hidden = false;

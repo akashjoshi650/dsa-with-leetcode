@@ -106,7 +106,7 @@ ol.hints{margin:0;padding:0;list-style:none;display:grid;gap:10px}
 ol.hints li{background:var(--sunk);border-radius:8px;padding:12px 14px;display:grid;grid-template-columns:auto 1fr;gap:10px}
 ol.hints li b{font-family:var(--mono);font-size:12px;color:var(--accent)}
 .codebox{position:relative;background:var(--code-bg);border-radius:10px;overflow:hidden}
-.codebox pre{margin:0;padding:16px;overflow-x:auto;color:var(--code-fg);font-family:var(--mono);font-size:13px;line-height:1.6;tab-size:4}
+.codebox pre{margin:0;padding:16px 64px 16px 16px;overflow-x:auto;color:var(--code-fg);font-family:var(--mono);font-size:13px;line-height:1.6;tab-size:4}
 .codebox .copy{position:absolute;top:8px;right:8px;font:inherit;font-size:12px;background:rgba(255,255,255,.08);color:var(--code-fg);border:1px solid rgba(255,255,255,.15);border-radius:6px;padding:3px 8px;cursor:pointer}
 .tk{color:var(--k)} .ts{color:var(--s)} .tc{color:var(--c);font-style:italic} .tn{color:var(--n)} .tf{color:var(--f)}
 .note{font-size:13px;color:var(--muted);margin:12px 0 0}
@@ -199,6 +199,19 @@ ol.phases{list-style:none;margin:24px 0 0;padding:0;display:grid;gap:14px;counte
 .phase .tip{background:var(--accent-soft);border-radius:8px;padding:10px 12px;font-size:14px}
 .howto-h{font-family:var(--display);font-size:24px;margin:40px 0 4px}
 @media (max-width:560px){.phase .ph-body{padding-left:16px}.phase>summary{grid-template-columns:34px minmax(0,1fr)}.phase .ph-p{grid-column:2}}
+
+/* rich lessons */
+.prose .codebox{margin:10px 0 16px}
+.prose .codebox code,.prose pre code{background:none;padding:0;border-radius:0;font-size:inherit}
+.prose h4{font-size:15px;margin:18px 0 6px}
+table.mdt{border-collapse:collapse;width:100%;font-size:14px;margin:6px 0 16px}
+table.mdt th,table.mdt td{border-bottom:1px solid var(--line);padding:7px 9px;text-align:left;vertical-align:top}
+table.mdt th{font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+.callout{background:var(--accent-soft);border-left:3px solid var(--accent);border-radius:6px;padding:10px 12px;margin:10px 0 14px}
+.qa details{border-bottom:1px solid var(--line);padding:8px 0}
+.qa summary{cursor:pointer;line-height:1.5}
+.qa .prose{padding:8px 0 4px 18px}
+pre.diagram{font-family:var(--mono);font-size:13px;line-height:1.4;background:var(--sunk);border-radius:8px;padding:12px 14px;overflow-x:auto;margin:8px 0 14px}
 </style>
 </head>
 <body>
