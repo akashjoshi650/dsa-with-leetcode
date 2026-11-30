@@ -7,10 +7,10 @@
   const filt = { q: "", topic: "", diff: "", kind: "", status: "" };
   const $ = id => document.getElementById(id);
   const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-  const GROUP_ORDER = ["Cracking the interview", "Python fundamentals", "Object-oriented programming", "Foundations", "Linear structures", "Hashing", "Searching and sorting", "Trees", "Graphs", "Algorithm design", "Interview patterns"];
+  const GROUP_ORDER = ["Start here", "Python fundamentals", "Object-oriented programming", "Foundations", "Linear structures", "Hashing", "Searching and sorting", "Trees", "Graphs", "Algorithm design", "Problem-solving patterns"];
   const secOf = n => n <= 2 ? "Big O" : n <= 21 ? "Linked Lists" : n <= 35 ? "Doubly Linked Lists" : n <= 49 ? "Stacks & Queues" : n <= 52 ? "Trees (BST)" : n <= 66 ? "Hash Tables & Sets" : n <= 70 ? "Graphs" : n <= 78 ? "Heaps" : n <= 84 ? "Recursive BST" : n <= 90 ? "Tree Traversal" : n <= 96 ? "Basic Sorts" : n <= 99 ? "Merge Sort" : n <= 101 ? "Quick Sort" : "Other Interview Questions";
   const SECTION = x => x.kind === "Mine" ? "My added questions" : x.kind === "LeetCode" ? "My LeetCode practice" : "Course: " + secOf(x.n);
-  const KIND_LABEL = { Mine: "Added by me", LeetCode: "LeetCode", Interview: "Interview", Coding: "Coding" };
+  const KIND_LABEL = { Mine: "Added by me", LeetCode: "LeetCode", Interview: "Challenge", Coding: "Coding" };
 
   function toast(msg) { const t = $("toast"); t.textContent = msg; t.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => t.hidden = true, 2200); }
 
@@ -237,7 +237,7 @@
     $("dEyebrow").textContent = q.kind === "LeetCode" ? `LeetCode ${q.lc} · your practice history` : q.kind === "Mine" ? (q.fromRepo ? "Your question · saved in the repo" : "Your question · saved on this device") : `Exercise ${q.n} · ${secOf(q.n)}`;
     $("dTitle").textContent = q.title;
     const lcLink = q.link && /^https:\/\//.test(q.link) ? q.link : q.lc ? `https://leetcode.com/problemset/?search=${q.lc}` : "";
-    $("dMeta").innerHTML = `<span class="pill ${esc(q.diff)}">${esc(q.diff)}</span><span class="tag${q.kind !== "Coding" ? " iv" : ""}">${q.kind === "Interview" ? "Interview question" : q.kind === "Coding" ? "Coding exercise" : KIND_LABEL[q.kind]}</span><span class="tag">${esc(q.topic)}</span>` +
+    $("dMeta").innerHTML = `<span class="pill ${esc(q.diff)}">${esc(q.diff)}</span><span class="tag${q.kind !== "Coding" ? " iv" : ""}">${q.kind === "Interview" ? "Challenge question" : q.kind === "Coding" ? "Coding exercise" : KIND_LABEL[q.kind]}</span><span class="tag">${esc(q.topic)}</span>` +
       (q.kind === "LeetCode" ? metaExtra(q) : "") +
       (lcLink ? `<a href="${esc(lcLink)}" target="_blank" rel="noopener">${q.kind === "LeetCode" || q.kind === "Mine" ? "Open problem" : "Similar to LeetCode " + q.lc} ↗</a>` : "") +
       (q.kind === "Mine" && !q.fromRepo ? `<button class="btn ghost sm" data-edit>Edit</button><button class="btn ghost sm" data-del>Delete</button>` : "") +
@@ -425,7 +425,7 @@
       ${t.cx.length ? `<div class="panel"><h4>Time and space at a glance</h4><div class="cxwrap"><table class="cx">${t.cx.map(([a, b]) => `<tr><td>${esc(a)}</td><td>${esc(b)}</td></tr>`).join("")}</table></div></div>` : ""}
       ${t.code ? `<div class="panel" style="padding:0;border:0;background:none"><h4>In Python</h4>${codeBox(t.code)}</div>` : ""}
       ${t.pitfalls.length ? `<div class="panel"><h4>Common mistakes</h4><ul class="prose">${t.pitfalls.map(p => `<li>${inline(p)}</li>`).join("")}</ul></div>` : ""}
-      ${t.interview.length ? `<div class="panel"><h4>In the interview</h4><ul class="prose">${t.interview.map(p => `<li>${inline(p)}</li>`).join("")}</ul></div>` : ""}
+      ${t.interview.length ? `<div class="panel"><h4>Pro tips</h4><ul class="prose">${t.interview.map(p => `<li>${inline(p)}</li>`).join("")}</ul></div>` : ""}
       ${prac.length ? `<div class="panel"><h4>Practise it here</h4><div class="chips">${prac.map(x => `<button class="chip${state.solved[x.id] ? " ok" : ""}" data-q="${esc(x.id)}">${state.solved[x.id] ? "✓ " : ""}${x.kind === "LeetCode" ? "" : x.kind === "Mine" ? "" : "#" + x.n + " "}${esc(x.title)}</button>`).join("")}</div></div>` : ""}
       ${t.qa && t.qa.length ? `<div class="panel"><h4>Check yourself (${t.qa.length} questions)</h4><div class="qa">${t.qa.map(([q, a], i) => `<details><summary><b>${i + 1}.</b> ${inline(q)}</summary><div class="prose">${md(a)}</div></details>`).join("")}</div></div>` : ""}
       <label class="understood"><input type="checkbox" class="chk" id="readChk" ${state.read[t.id] ? "checked" : ""}> I understand this topic</label>
