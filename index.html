@@ -212,6 +212,10 @@ table.mdt th{font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:
 .qa summary{cursor:pointer;line-height:1.5}
 .qa .prose{padding:8px 0 4px 18px}
 pre.diagram{font-family:var(--mono);font-size:13px;line-height:1.4;background:var(--sunk);border-radius:8px;padding:12px 14px;overflow-x:auto;margin:8px 0 14px}
+
+.prose.explain{font-size:15px}
+.prose.explain h3:first-child{margin-top:0}
+h4.exh{font-size:14px;margin:22px 0 8px;color:var(--muted)}
 </style>
 </head>
 <body>
@@ -232,7 +236,7 @@ pre.diagram{font-family:var(--mono);font-size:13px;line-height:1.4;background:va
     <header class="top">
       <div class="eyebrow">Udemy DSA in Python · LeetCode · your own questions</div>
       <h1>Practice log</h1>
-      <p class="sub">Every coding exercise from the course, your LeetCode history and the questions you add yourself. Open one to work through hints, then pseudocode, then the full Python solution.</p>
+      <p class="sub">Every coding exercise from the course, your LeetCode history and the questions you add yourself. Open one to work through hints, then pseudocode, then the full Python solution and a step-by-step explanation.</p>
       <div class="stats">
         <div class="stat"><b id="sDone">0</b><span>solved</span></div>
         <div class="stat"><b id="sStar">0</b><span>to revisit</span></div>
@@ -295,7 +299,7 @@ pre.diagram{font-family:var(--mono);font-size:13px;line-height:1.4;background:va
       <li>Pick a topic in <b>Learn</b> and read it. Tick "I understand this topic" when it makes sense.</li>
       <li>Use the practice links at the bottom of the topic, or filter <b>Practice</b> by that topic.</li>
       <li>Try each question for 25 to 30 minutes on your own before opening anything.</li>
-      <li>Stuck? Open hints one at a time. Still stuck? Reveal the pseudocode. Only then reveal the solution.</li>
+      <li>Stuck? Open hints one at a time. Still stuck? Reveal the pseudocode. Only then reveal the solution, and read the Explanation tab to understand why it works.</li>
       <li>Tick <b>Solved</b> when you can write it without help. Tick <b>Revisit</b> (★) if you needed the solution, and solve it again in 3 days and again in 2 weeks.</li>
     </ol>
 
@@ -303,7 +307,7 @@ pre.diagram{font-family:var(--mono);font-size:13px;line-height:1.4;background:va
     <ol class="steps">
       <li>On the Practice tab, press <b>+ Add question</b>.</li>
       <li>Fill in the title and, if it's from LeetCode, its number and difficulty. Pick the closest topic.</li>
-      <li>Write your own hints (one per line), short pseudocode and your accepted solution. Writing the hints yourself is one of the best ways to remember a pattern.</li>
+      <li>Write your own hints (one per line), short pseudocode, your accepted solution and, if you like, an explanation in your own words (Markdown works: ### headings, - lists, ```python code). Writing the hints yourself is one of the best ways to remember a pattern.</li>
       <li>Add notes: the trick you missed, the edge case that failed, the time and space complexity.</li>
       <li>Save. It appears in the "My added questions" section at the top, with the same Hints / Pseudocode / Solution tabs as the rest. You can edit or delete it from its page.</li>
     </ol>
@@ -349,6 +353,7 @@ pre.diagram{font-family:var(--mono);font-size:13px;line-height:1.4;background:va
     <button role="tab" data-tab="hints" aria-selected="true">Hints<span class="lvl">1</span></button>
     <button role="tab" data-tab="pseudo" aria-selected="false">Pseudocode<span class="lvl">2</span></button>
     <button role="tab" data-tab="code" aria-selected="false">Solution<span class="lvl">3</span></button>
+    <button role="tab" data-tab="explain" aria-selected="false">Explanation<span class="lvl">4</span></button>
   </div>
   <div class="db" id="dBody"></div>
   <div class="df" id="dFoot">

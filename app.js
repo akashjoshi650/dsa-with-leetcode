@@ -231,7 +231,7 @@
   function open(id, keepTab) {
     const q = Q.find(x => x.id === id); if (!q) return;
     cur = q; mode = "view";
-    revealed[id] = revealed[id] || { hints: 0, pseudo: false, code: false };
+    revealed[id] = revealed[id] || { hints: 0, pseudo: false, code: false, explain: false };
     if (!keepTab) tab = "hints";
     $("dTabs").hidden = false; $("dFoot").hidden = false;
     $("dEyebrow").textContent = q.kind === "LeetCode" ? `LeetCode ${q.lc} · your practice history` : q.kind === "Mine" ? (q.fromRepo ? "Your question · saved in the repo" : "Your question · saved on this device") : `Exercise ${q.n} · ${secOf(q.n)}`;
@@ -259,6 +259,11 @@
         (r.hints < cur.hints.length
           ? `<div class="lock" style="margin-top:${shown.length ? 14 : 0}px"><p>${shown.length ? "Still stuck?" : "Try it on your own first. Hints come one at a time."}</p><button class="btn" data-more>Show hint ${r.hints + 1} of ${cur.hints.length}</button></div>`
           : `<p class="note">That's every hint. Next step: the Pseudocode tab.</p>`);
+    } else if (tab === "explain") {
+      if (!cur.explain) { b.innerHTML = `<p class="note">No explanation written for this one yet.${cur.kind === "Mine" && !cur.fromRepo ? " Use Edit to add one." : ""}</p>`; return; }
+      b.innerHTML = r.explain
+        ? `<div class="prose explain">${md(cur.explain)}</div>` + (cur.code ? `<h4 class="exh">The solution, for reference</h4>` + codeBox(cur.code) : "") + notes
+        : `<div class="lock"><p>The explanation walks through the solution step by step, so it's hidden until you want it.</p><button class="btn" data-reveal>Reveal explanation</button></div>`;
     } else {
       const key = tab, label = tab === "pseudo" ? "pseudocode" : "full Python solution", src = tab === "pseudo" ? cur.pseudo : cur.code;
       if (!src) { b.innerHTML = `<p class="note">Nothing written here yet.</p>` + (tab === "code" ? notes : ""); return; }
@@ -324,6 +329,7 @@
       <label>Hints, one per line <textarea id="f-hints" placeholder="Sort the array first.\nFix one number, then use two pointers on the rest.">${esc((c.hints || []).join("\n"))}</textarea></label>
       <label>Pseudocode <textarea id="f-pseudo">${esc(c.pseudo)}</textarea></label>
       <label>Python solution <textarea id="f-code" style="min-height:160px">${esc(c.code)}</textarea></label>
+      <label>Explanation (optional, Markdown: ### headings, - lists, \`\`\`python code) <textarea id="f-explain" style="min-height:140px;font-family:var(--body)" placeholder="### Why the simple way is too slow\n...\n### The idea that makes it fast\n...">${esc(c.explain || "")}</textarea></label>
       <label>Notes: the trick, the edge case, the complexity <textarea id="f-notes" style="font-family:var(--body)">${esc(c.notes)}</textarea></label>
       <label style="display:flex;gap:8px;align-items:center;font-weight:600"><input type="checkbox" class="chk" id="f-solved" ${existing ? (state.solved[existing.id] ? "checked" : "") : "checked"} style="width:20px"> I solved it on my own</label>
       <div class="formerr" id="f-err"></div>
@@ -346,7 +352,7 @@
       const rec = {
         id, title, lc: lcv ? +lcv : null, diff: $("f-diff").value, topic: $("f-topic").value.trim() || "Other", link,
         hints: $("f-hints").value.split("\n").map(s => s.trim()).filter(Boolean),
-        pseudo: $("f-pseudo").value.replace(/\s+$/, ""), code: $("f-code").value.replace(/\s+$/, ""), notes: $("f-notes").value.trim(),
+        pseudo: $("f-pseudo").value.replace(/\s+$/, ""), code: $("f-code").value.replace(/\s+$/, ""), explain: $("f-explain").value.replace(/\s+$/, ""), notes: $("f-notes").value.trim(),
         date: existing && existing.date ? existing.date : new Date().toISOString().slice(0, 10), updated: Date.now()
       };
       state.custom = state.custom.filter(q => q.id !== id).concat([rec]);
