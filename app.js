@@ -491,12 +491,12 @@
       if (replace) history.replaceState(null, "", "#" + h);
       else if (location.hash !== "#" + h) { location.hash = h; return; }
     } catch (e) {}
-    route();
+    route(); syncRail();
   }
   function showView(v) {
     view = v;
     ["practice", "learn", "guide"].forEach(n => $("v-" + n).hidden = n !== v);
-    document.querySelectorAll("nav.views a").forEach(a => { if (a.dataset.view === v) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
+    document.querySelectorAll("nav.views a, nav.rail a").forEach(a => { if (a.dataset.view === v) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
   }
   function route() {
     const h = (location.hash || "#practice").slice(1);
@@ -508,11 +508,32 @@
     if (h === "guide") { showView("guide"); renderGuide(); return; }
     showView("practice"); render();
   }
-  window.addEventListener("hashchange", route);
+  window.addEventListener("hashchange", () => { route(); syncRail(); });
   document.querySelector("nav.views").addEventListener("click", e => {
     const a = e.target.closest("a"); if (!a) return;
     e.preventDefault(); if (!$("drawer").hidden) { showDrawer(false); cur = null; } setHash(a.dataset.view);
   });
+
+  // ---------- floating quick-nav (right side) ----------
+  const rail = $("rail"), WIDE = window.matchMedia("(min-width:1300px)");
+  function railOpen(o) { rail.classList.toggle("open", o); $("railToggle").setAttribute("aria-expanded", o ? "true" : "false"); }
+  function syncRail() {
+    const show = WIDE.matches || window.scrollY > 200;
+    rail.dataset.show = show ? "true" : "false";
+    if (!show) railOpen(false);
+    $("railBack").hidden = !(view === "learn" && !$("topicPage").hidden);
+  }
+  window.addEventListener("scroll", syncRail, { passive: true });
+  try { WIDE.addEventListener("change", syncRail); } catch (e) {}
+  $("railToggle").addEventListener("click", () => railOpen(!rail.classList.contains("open")));
+  rail.addEventListener("click", e => {
+    const a = e.target.closest("a[data-view]");
+    if (a) { e.preventDefault(); if (!$("drawer").hidden) { showDrawer(false); cur = null; } setHash(a.dataset.view); window.scrollTo(0, 0); railOpen(false); return; }
+    if (e.target.closest("#railBack")) { setHash("learn"); window.scrollTo(0, 0); railOpen(false); return; }
+    if (e.target.closest("#railTop")) { window.scrollTo({ top: 0, behavior: "smooth" }); railOpen(false); }
+  });
+  document.addEventListener("click", e => { if (rail.classList.contains("open") && !rail.contains(e.target)) railOpen(false); });
+  document.addEventListener("keydown", e => { if (e.key === "Escape" && rail.classList.contains("open")) railOpen(false); });
 
   // ---------- boot ----------
   const getJSON = (u, fallback) => fetch(u).then(r => r.ok ? r.json() : fallback).catch(() => fallback);
@@ -521,6 +542,6 @@
     if (!qs) { $("main").innerHTML = '<p class="empty">The question list didn\'t load. Reload the page to try again.</p>'; return; }
     BASE = qs.filter(x => x.kind === "LeetCode").concat(qs.filter(x => x.kind !== "LeetCode"));
     TOPICS = ts; REPO_MINE = Array.isArray(mine) ? mine : [];
-    rebuild(); route();
+    rebuild(); route(); syncRail();
   });
 })();

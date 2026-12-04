@@ -216,6 +216,26 @@ pre.diagram{font-family:var(--mono);font-size:13px;line-height:1.4;background:va
 .prose.explain{font-size:15px}
 .prose.explain h3:first-child{margin-top:0}
 h4.exh{font-size:14px;margin:22px 0 8px;color:var(--muted)}
+
+/* Floating quick-nav: a rail in the right margin on wide screens, a round button that opens it on smaller ones */
+.rail{position:fixed;right:max(16px,env(safe-area-inset-right,0px));top:50%;transform:translateY(-50%);z-index:15;display:flex;flex-direction:column;align-items:flex-end;gap:10px;transition:opacity .15s}
+.rail[data-show=false]{opacity:0;pointer-events:none;visibility:hidden}
+.rail-items{display:flex;flex-direction:column;gap:2px;width:120px;background:var(--sunk);border:1px solid var(--line);border-radius:12px;padding:4px;box-shadow:0 6px 20px rgba(0,0,0,.10)}
+.rail-items a,.rail-items button{font:inherit;font-weight:600;font-size:13px;color:var(--muted);text-decoration:none;text-align:left;padding:8px 10px;border:0;border-radius:8px;background:none;cursor:pointer}
+.rail-items a:hover,.rail-items button:hover{color:var(--fg)}
+.rail-items a[aria-current=page]{background:var(--surface);color:var(--fg);box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.rail-items .rail-back{color:var(--accent)}
+.rail-items .rail-back[hidden]{display:none}
+.rail-items hr{border:0;border-top:1px solid var(--line);margin:3px 6px}
+.rail-toggle{display:none}
+@media (max-width:1299px){
+  .rail{top:auto;bottom:calc(18px + env(safe-area-inset-bottom,0px));transform:none}
+  .rail-items{display:none}
+  .rail.open .rail-items{display:flex}
+  .rail-toggle{display:grid;place-items:center;width:48px;height:48px;border-radius:50%;border:1px solid var(--line);background:var(--surface);color:var(--fg);font-size:20px;line-height:1;cursor:pointer;box-shadow:0 6px 20px rgba(0,0,0,.18)}
+  .rail.open .rail-toggle{background:var(--accent);color:#fff;border-color:var(--accent)}
+}
+@media print{.rail{display:none}}
 </style>
 </head>
 <body>
@@ -229,6 +249,19 @@ h4.exh{font-size:14px;margin:22px 0 8px;color:var(--muted)}
     </nav>
   </div>
 </div>
+
+<!-- Floating quick-nav on the right: stays put while you scroll -->
+<nav class="rail" id="rail" aria-label="Quick navigation" data-show="false">
+  <div class="rail-items" id="railItems">
+    <button type="button" class="rail-back" id="railBack" hidden>← All topics</button>
+    <a href="#practice" data-view="practice">Practice</a>
+    <a href="#learn" data-view="learn">Learn</a>
+    <a href="#guide" data-view="guide">Guide</a>
+    <hr>
+    <button type="button" id="railTop">↑ Top</button>
+  </div>
+  <button type="button" class="rail-toggle" id="railToggle" aria-expanded="false" aria-controls="railItems" aria-label="Quick navigation">☰</button>
+</nav>
 
 <!-- ============ PRACTICE ============ -->
 <section class="view" id="v-practice">
