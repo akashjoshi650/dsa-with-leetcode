@@ -236,6 +236,11 @@ h4.exh{font-size:14px;margin:22px 0 8px;color:var(--muted)}
   .rail.open .rail-toggle{background:var(--accent);color:#fff;border-color:var(--accent)}
 }
 @media print{.rail{display:none}}
+
+/* Lesson search */
+.card .snip{font-size:13px;color:var(--muted);border-left:2px solid var(--line);padding-left:8px;margin:0;overflow-wrap:anywhere}
+.card mark,.snip mark{background:var(--accent-soft);color:var(--accent);border-radius:3px;padding:0 1px}
+#v-learn .controls{margin-bottom:14px}
 </style>
 </head>
 <body>
@@ -301,14 +306,22 @@ h4.exh{font-size:14px;margin:22px 0 8px;color:var(--muted)}
 
 <!-- ============ LEARN ============ -->
 <section class="view" id="v-learn" hidden>
-  <div class="wrap" id="learnList">
+  <div id="learnList">
+  <div class="wrap">
     <header class="top">
       <div class="eyebrow">Beginner-friendly notes · both courses + problem-solving essentials</div>
       <h1>Learn</h1>
       <p class="sub">Every topic from both courses explained in plain language, with a complexity table, Python code, common mistakes, pro tips and links to practice questions. For the order to learn them in, follow the roadmap in the Guide tab.</p>
       <div class="stats"><div class="stat"><b id="lDone">0</b><span>topics understood</span></div></div>
     </header>
-    <div class="lgroups" id="lgroups"></div>
+  </div>
+  <div class="controls"><div class="wrap">
+    <div class="row">
+      <input type="search" id="lq" placeholder="Search lessons, e.g. heap, recursion, two pointers, LCM" aria-label="Search lessons">
+      <span class="count" id="lCount"></span>
+    </div>
+  </div></div>
+  <div class="wrap"><div class="lgroups" id="lgroups"></div></div>
   </div>
   <div class="wrap" id="topicPage" hidden><article class="topic" id="topicBody"></article></div>
 </section>

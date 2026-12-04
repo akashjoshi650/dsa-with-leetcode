@@ -401,13 +401,57 @@
   $("diffSeg").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; filt.diff = b.dataset.v; $("diffSeg").querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b)); render(); });
 
   // ---------- learn ----------
+  // ---------- lesson search ----------
+  const plain = s => String(s || "").replace(/```\w*\n?/g, " ").replace(/[*`#>|]+/g, " ").replace(/\s+/g, " ").trim();
+  let lessonText = null;   // id -> plain searchable text of the whole lesson, built on first search
+  function lessonHay(t) {
+    if (!lessonText) lessonText = {};
+    if (!lessonText[t.id]) lessonText[t.id] = plain([t.body, (t.pitfalls || []).join(" "), (t.interview || []).join(" "), (t.qa || []).flat().join(" "), t.code, (t.cx || []).flat().join(" ")].join(" "));
+    return lessonText[t.id];
+  }
+  const reEsc = s => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  // match terms at the start of a word, so "heap" finds "heaps" but not "cheap"
+  const wordRe = (w, flags) => new RegExp("(?<![a-z0-9])" + reEsc(w), flags || "i");
+  const has = (txt, w) => wordRe(w).test(txt);
+  function mark(text, terms) {
+    if (!terms.length) return esc(text);
+    const re = new RegExp("(?<![a-z0-9])(" + terms.map(reEsc).join("|") + ")", "gi");
+    return String(text).split(re).map((part, i) => i % 2 ? `<mark>${esc(part)}</mark>` : esc(part)).join("");
+  }
+  function snippet(text, terms) {
+    let at = -1;
+    for (const w of terms) { const k = text.search(wordRe(w)); if (k >= 0 && (at < 0 || k < at)) at = k; }
+    if (at < 0) return "";
+    const s = Math.max(0, at - 60), e = Math.min(text.length, at + 110);
+    return (s ? "…" : "") + mark(text.slice(s, e), terms) + (e < text.length ? "…" : "");
+  }
   function renderLearn() {
-    const groups = GROUP_ORDER.map(g => [g, TOPICS.filter(t => t.group === g)]).filter(([, ts]) => ts.length);
-    $("lgroups").innerHTML = groups.map(([g, ts]) => `<section class="lgroup"><h2>${esc(g)}<small>${ts.filter(t => state.read[t.id]).length}/${ts.length} understood</small></h2><div class="cards">` +
-      ts.map(t => `<button class="card" data-topic="${t.id}"><b>${esc(t.title)}</b><p>${esc(t.summary)}</p><span class="meta"><span class="lvl-tag">${esc(t.level)}</span>${state.read[t.id] ? '<span class="lvl-tag done">✓ understood</span>' : ""}</span></button>`).join("") +
-      "</div></section>").join("");
+    const terms = ($("lq").value || "").toLowerCase().split(/\s+/).filter(Boolean);
+    let shown = 0;
+    const groups = GROUP_ORDER.map(g => [g, TOPICS.filter(t => t.group === g)]).filter(([, ts]) => ts.length).map(([g, ts]) => {
+      if (!terms.length) return [g, ts.map(t => [t, 0, ""])];
+      const hits = ts.map(t => {
+        const head = t.title + " " + t.summary + " " + t.group + " " + t.level, body = lessonHay(t);
+        if (!terms.every(w => has(head, w) || has(body, w))) return null;
+        const inTitle = terms.filter(w => has(t.title, w)).length, inHead = terms.filter(w => has(head, w)).length;
+        const score = (t.title.toLowerCase().startsWith(terms[0]) ? 50 : 0) + inTitle * 100 + inHead * 10 + terms.reduce((n, w) => n + Math.min(9, (body.match(wordRe(w, "gi")) || []).length), 0);
+        return [t, score, inHead === terms.length ? "" : snippet(body, terms.filter(w => !has(head, w)))];
+      }).filter(Boolean).sort((x, y) => y[1] - x[1]);
+      return [g, hits];
+    }).filter(([, hs]) => hs.length);
+    if (terms.length) groups.sort((x, y) => y[1][0][1] - x[1][0][1]);
+    $("lgroups").innerHTML = groups.map(([g, hs]) => {
+      shown += hs.length;
+      const all = TOPICS.filter(t => t.group === g);
+      return `<section class="lgroup"><h2>${esc(g)}<small>${terms.length ? `${hs.length} match${hs.length === 1 ? "" : "es"}` : `${all.filter(t => state.read[t.id]).length}/${all.length} understood`}</small></h2><div class="cards">` +
+        hs.map(([t, , snip]) => `<button class="card" data-topic="${t.id}"><b>${mark(t.title, terms)}</b><p>${mark(t.summary, terms)}</p>${snip ? `<p class="snip">${snip}</p>` : ""}<span class="meta"><span class="lvl-tag">${esc(t.level)}</span>${state.read[t.id] ? '<span class="lvl-tag done">✓ understood</span>' : ""}</span></button>`).join("") +
+        "</div></section>";
+    }).join("") || `<p class="empty">No lessons mention “${esc(terms.join(" "))}”. Try a shorter word, like “heap” or “sort”.</p>`;
+    $("lCount").textContent = terms.length ? `${shown} of ${TOPICS.length} lessons` : `${TOPICS.length} lessons`;
     stats();
   }
+  $("lq").addEventListener("input", renderLearn);
+  $("lq").addEventListener("keydown", e => { if (e.key === "Escape" && e.target.value) { e.target.value = ""; renderLearn(); } });
   $("lgroups").addEventListener("click", e => { const c = e.target.closest("[data-topic]"); if (c) setHash("t-" + c.dataset.topic); });
   function solvedLc(n) { return Q.some(x => x.lc === n && (state.solved[x.id] || (x.kind === "LeetCode" && x.lcStatus === "Accepted"))); }
   function renderTopic(id) {
