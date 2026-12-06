@@ -7,7 +7,7 @@
   const filt = { q: "", topic: "", diff: "", kind: "", status: "" };
   const $ = id => document.getElementById(id);
   const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-  const GROUP_ORDER = ["Start here", "Python fundamentals", "Object-oriented programming", "Foundations", "Linear structures", "Hashing", "Searching and sorting", "Trees", "Graphs", "Algorithm design", "Problem-solving patterns"];
+  const GROUP_ORDER = ["0. Basics of Python", "Start here", "Python fundamentals", "Object-oriented programming", "Foundations", "Linear structures", "Hashing", "Searching and sorting", "Trees", "Graphs", "Algorithm design", "Problem-solving patterns"];
   const secOf = n => n <= 2 ? "Big O" : n <= 21 ? "Linked Lists" : n <= 35 ? "Doubly Linked Lists" : n <= 49 ? "Stacks & Queues" : n <= 52 ? "Trees (BST)" : n <= 66 ? "Hash Tables & Sets" : n <= 70 ? "Graphs" : n <= 78 ? "Heaps" : n <= 84 ? "Recursive BST" : n <= 90 ? "Tree Traversal" : n <= 96 ? "Basic Sorts" : n <= 99 ? "Merge Sort" : n <= 101 ? "Quick Sort" : "Other Interview Questions";
   const SECTION = x => x.kind === "Mine" ? "My added questions" : x.kind === "LeetCode" ? "My LeetCode practice" : "Course: " + secOf(x.n);
   const KIND_LABEL = { Mine: "Added by me", LeetCode: "LeetCode", Interview: "Challenge", Coding: "Coding" };
