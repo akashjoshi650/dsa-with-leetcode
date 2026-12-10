@@ -1,6 +1,6 @@
 // Service worker: caches the app so it works offline.
 // CACHE changes whenever the app or data changes, so updates are picked up.
-const CACHE = "dsa-9d8215454d";
+const CACHE = "dsa-ccc63bf107";
 const SHELL = ["./", "index.html", "app.js", "manifest.webmanifest", "icons/icon.svg", "icons/icon-192.png", "icons/icon-512.png", "icons/maskable-512.png", "icons/apple-touch-icon.png", "data/questions.json", "data/topics.json", "data/roadmap.json", "data/my-questions.json"];
 
 self.addEventListener("install", e => {

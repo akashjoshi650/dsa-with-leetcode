@@ -244,6 +244,46 @@ h4.exh{font-size:14px;margin:22px 0 8px;color:var(--muted)}
 
 /* Show operators as typed: no font ligatures (/= must not look like a not-equals sign) */
 code,pre,kbd,samp,.codebox,.diagram{font-variant-ligatures:none;font-feature-settings:"liga" 0,"calt" 0}
+
+/* Fibonacci lab (interactive widget in the DP lesson) */
+.fl{border:1px solid var(--line);border-radius:12px;background:var(--surface);padding:14px 16px;margin:18px 0;--c-naive:var(--bad);--c-memo:var(--accent);--c-bottom:var(--easy)}
+.fl-head{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline;margin-bottom:6px}.fl-head b{font-size:17px}.fl-head span{color:var(--muted);font-size:13px}
+.fl-sec{border-top:1px solid var(--line);padding-top:12px;margin-top:12px}
+.fl-sec h5{margin:0 0 10px;font-size:14px}
+.fl-n{display:flex;align-items:center;gap:10px;font-family:var(--mono);font-size:14px}.fl-n output{min-width:2ch;font-weight:700}.fl-n input{flex:1;min-width:0;accent-color:var(--accent)}
+.fl-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
+.fl-card{border:1px solid var(--line);border-top:3px solid;border-radius:8px;padding:8px 10px;display:flex;flex-direction:column;gap:2px;min-width:0}
+.fl-card small{font-size:12px;color:var(--muted)}.fl-card b{font-family:var(--mono);font-size:20px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}.fl-card span{font-size:12px;color:var(--muted)}
+.fl-card.naive{border-top-color:var(--c-naive)}.fl-card.memo{border-top-color:var(--c-memo)}.fl-card.bottom{border-top-color:var(--c-bottom)}
+.fl-note{font-size:14px;margin:10px 0 0}
+.fl-chart svg{width:100%;height:auto;display:block}
+.fl-chart .grid{stroke:var(--line);stroke-width:1}.fl-chart .ax{fill:var(--muted);font-size:11px;font-family:var(--mono)}
+.fl-chart .ln{fill:none;stroke-width:2.5;stroke-linejoin:round}.fl-chart .mark{stroke:var(--fg);stroke-dasharray:3 3;opacity:.5}
+.fl .naive{--c:var(--c-naive)}.fl .memo{--c:var(--c-memo)}.fl .bottom{--c:var(--c-bottom)}
+.fl-chart .ln{stroke:var(--c)}.fl-chart .dot{fill:var(--c);stroke:var(--surface);stroke-width:2}
+.fl-legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;margin-top:4px}.fl-legend span::before{content:"";display:inline-block;width:14px;height:3px;border-radius:2px;background:var(--c);vertical-align:middle;margin-right:6px}
+.fl-ctrls{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:14px}.fl-ctrls .btn{padding:6px 12px}
+.fl-ctrls select{padding:5px 6px}
+.fl-count{font-size:14px;margin:10px 0 6px}.fl-count b{font-family:var(--mono);font-size:16px}.fl-count span{color:var(--muted)}
+.fl-tree{overflow-x:auto}.fl-tree svg{width:100%;height:auto;display:block;margin:0 auto}
+.fl-tree .edge{stroke:var(--line);stroke-width:2}.fl-tree .edge.on{stroke:var(--muted)}
+.fl-tree .nd rect{fill:var(--sunk);stroke:var(--line);stroke-width:1.5}.fl-tree .nd text{font-family:var(--mono);font-size:13px;fill:var(--muted)}
+.fl-tree .nd.on rect{fill:var(--accent-soft);stroke:var(--accent)}.fl-tree .nd.on text{fill:var(--fg)}
+.fl-tree .nd.on.base rect{fill:var(--sunk);stroke:var(--muted)}
+.fl-tree .nd.on.rep rect{fill:var(--bad-soft);stroke:var(--bad)}
+.fl-tree .nd.on.hit rect{fill:var(--easy-soft);stroke:var(--easy);stroke-dasharray:4 3}
+.fl-tree .nd.now rect{stroke-width:3.5}
+.fl-tree .nd .val{font-size:11px;fill:var(--muted)}
+.fl-key{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:12px;color:var(--muted);margin-top:4px}
+.fl-key span::before{content:"";display:inline-block;width:12px;height:12px;border-radius:3px;border:1.5px solid;vertical-align:-2px;margin-right:5px}
+.fl-key .k-calc::before{background:var(--accent-soft);border-color:var(--accent)}.fl-key .k-base::before{background:var(--sunk);border-color:var(--muted)}
+.fl-key .k-rep::before{background:var(--bad-soft);border-color:var(--bad)}.fl-key .k-hit::before{background:var(--easy-soft);border-color:var(--easy);border-style:dashed}
+.fl-key .k-now::before{border-width:3px;border-color:var(--fg)}
+.fl-tab{display:flex;flex-wrap:wrap;gap:4px}
+.fl-tab .cell{width:52px;border:1.5px solid var(--line);border-radius:8px;padding:4px 0;text-align:center;background:var(--sunk);transition:background .2s}
+.fl-tab .cell small{display:block;font-family:var(--mono);font-size:10px;color:var(--muted)}.fl-tab .cell b{font-family:var(--mono);font-size:15px}
+.fl-tab .cell.on{background:var(--surface)}.fl-tab .cell.src{border-color:var(--accent);background:var(--accent-soft)}.fl-tab .cell.now{border-color:var(--easy);background:var(--easy-soft);border-width:2.5px}
+@media (max-width:560px){.fl{padding:12px}.fl-cards{grid-template-columns:1fr}.fl-card{flex-direction:row;align-items:baseline;gap:8px;flex-wrap:wrap}.fl-card small{flex-basis:100%}}
 </style>
 </head>
 <body>

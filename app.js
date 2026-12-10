@@ -78,7 +78,7 @@
   }
   function md(src, opts = {}) {
     const lines = src.split("\n"); let html = "", list = null, para = [], fence = null, table = null, flang = "";
-    const emitFence = () => { html += flang === "text" ? `<pre class="diagram">${esc(fence.join("\n"))}</pre>` : codeBox(fence.join("\n")); fence = null; };
+    const emitFence = () => { html += flang === "widget" ? `<div class="widget" data-widget="${esc(fence.join("").trim())}"></div>` : flang === "text" ? `<pre class="diagram">${esc(fence.join("\n"))}</pre>` : codeBox(fence.join("\n")); fence = null; };
     const flushP = () => { if (para.length) { html += "<p>" + inline(para.join(" ")) + "</p>"; para = []; } };
     const closeL = () => { if (list) { html += `</${list}>`; list = null; } };
     const closeT = () => { if (table) { const [head, ...rows] = table; html += `<div class="cxwrap"><table class="mdt"><thead><tr>${head.map(c => `<th>${inline(c)}</th>`).join("")}</tr></thead><tbody>${rows.map(r => `<tr>${r.map(c => `<td>${inline(c)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`; table = null; } };
@@ -401,6 +401,187 @@
   $("diffSeg").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; filt.diff = b.dataset.v; $("diffSeg").querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b)); render(); });
 
   // ---------- learn ----------
+  // ---------- interactive widgets inside lessons (```widget fences) ----------
+  function mountWidgets(root) {
+    root.querySelectorAll(".widget[data-widget]").forEach(el => {
+      if (el.dataset.mounted) return; el.dataset.mounted = "1";
+      if (el.dataset.widget === "fib") fibLab(el);
+    });
+  }
+
+  function fibLab(el) {
+    const N = 30, SVGNS = "http://www.w3.org/2000/svg";
+    const naive = [1, 1]; for (let i = 2; i <= 45; i++) naive[i] = 1 + naive[i - 1] + naive[i - 2];
+    const fibv = [0, 1]; for (let i = 2; i <= 90; i++) fibv[i] = fibv[i - 1] + fibv[i - 2];
+    const memoCalls = n => n < 1 ? 1 : 2 * n - 1;
+    const loopSteps = n => Math.max(0, n - 1);
+    const fmt = x => x.toLocaleString("en-US");
+
+    el.innerHTML = `
+      <div class="fl">
+        <div class="fl-head"><b>Fibonacci lab</b><span>Count the function calls each method makes</span></div>
+
+        <section class="fl-sec">
+          <h5>1. Call counter</h5>
+          <label class="fl-n">n = <output id="flN">12</output><input type="range" id="flRange" min="1" max="${N}" value="12" aria-label="n"></label>
+          <div class="fl-cards" aria-live="polite">
+            <div class="fl-card naive"><small>Plain recursion</small><b id="flNaive"></b><span>function calls</span></div>
+            <div class="fl-card memo"><small>Memoisation</small><b id="flMemo"></b><span id="flMemoSub">calls</span></div>
+            <div class="fl-card bottom"><small>Bottom-up</small><b id="flBottom"></b><span>loop steps, 1 call</span></div>
+          </div>
+          <p class="fl-note" id="flNote"></p>
+        </section>
+
+        <section class="fl-sec">
+          <h5>2. Graph: work done as n grows (log scale)</h5>
+          <div class="fl-chart" id="flChart"></div>
+          <div class="fl-legend"><span class="naive">Plain recursion</span><span class="memo">Memoisation</span><span class="bottom">Bottom-up</span></div>
+        </section>
+
+        <section class="fl-sec">
+          <h5>3. Recursion tree, one call at a time</h5>
+          <div class="fl-ctrls">
+            <div class="seg" role="group" aria-label="Method"><button type="button" data-mode="naive" aria-pressed="true">Plain</button><button type="button" data-mode="memo" aria-pressed="false">Memoised</button></div>
+            <label>fib(<select id="flTreeN">${[3, 4, 5, 6].map(k => `<option${k === 5 ? " selected" : ""}>${k}</option>`).join("")}</select>)</label>
+            <button type="button" class="btn ghost" id="flStep">Step</button>
+            <button type="button" class="btn ghost" id="flPlay">Play</button>
+            <button type="button" class="btn ghost" id="flReset">Reset</button>
+          </div>
+          <div class="fl-count" aria-live="polite">Calls so far: <b id="flCalls">0</b> <span id="flCallsOf"></span> <span id="flLast"></span></div>
+          <div class="fl-tree" id="flTree"></div>
+          <div class="fl-key"><span class="k-calc">computed</span><span class="k-base">base case</span><span class="k-rep">repeated work</span><span class="k-hit">memo hit</span><span class="k-now">current call</span></div>
+        </section>
+
+        <section class="fl-sec">
+          <h5>4. Bottom-up table, one cell at a time</h5>
+          <div class="fl-ctrls">
+            <label>fib(<select id="flTabN">${[5, 6, 7, 8, 9, 10, 12].map(k => `<option${k === 8 ? " selected" : ""}>${k}</option>`).join("")}</select>)</label>
+            <button type="button" class="btn ghost" id="flTStep">Step</button>
+            <button type="button" class="btn ghost" id="flTPlay">Play</button>
+            <button type="button" class="btn ghost" id="flTReset">Reset</button>
+          </div>
+          <div class="fl-count" aria-live="polite">Loop steps: <b id="flTSteps">0</b> <span id="flTEq"></span></div>
+          <div class="fl-tab" id="flTab"></div>
+        </section>
+      </div>`;
+    const q = s => el.querySelector(s);
+
+    // ----- 1 + 2: counter and chart -----
+    function chart(sel) {
+      const W = 560, H = 230, L = 48, R = 12, T = 10, B = 30, maxLog = 7;
+      const x = n => L + (n - 1) / (N - 1) * (W - L - R);
+      const y = v => T + (1 - Math.log10(Math.max(1, v)) / maxLog) * (H - T - B);
+      const path = f => Array.from({ length: N }, (_, i) => `${i ? "L" : "M"}${x(i + 1).toFixed(1)},${y(f(i + 1)).toFixed(1)}`).join("");
+      let g = "";
+      for (let d = 0; d <= maxLog; d++) g += `<line class="grid" x1="${L}" x2="${W - R}" y1="${y(10 ** d)}" y2="${y(10 ** d)}"/><text class="ax" x="${L - 6}" y="${y(10 ** d) + 4}" text-anchor="end">${d === 0 ? "1" : "10" + (d === 1 ? "" : "<tspan dy='-5' font-size='9'>" + d + "</tspan>")}</text>`;
+      for (let n = 5; n <= N; n += 5) g += `<text class="ax" x="${x(n)}" y="${H - B + 16}" text-anchor="middle">${n}</text>`;
+      g += `<text class="ax" x="${W - R}" y="${H - 2}" text-anchor="end">n</text>`;
+      g += `<path class="ln naive" d="${path(n => naive[n])}"/><path class="ln memo" d="${path(memoCalls)}"/><path class="ln bottom" d="${path(loopSteps)}"/>`;
+      g += `<line class="mark" x1="${x(sel)}" x2="${x(sel)}" y1="${T}" y2="${H - B}"/>`;
+      [["naive", naive[sel]], ["memo", memoCalls(sel)], ["bottom", loopSteps(sel)]].forEach(([c, v]) => g += `<circle class="dot ${c}" cx="${x(sel)}" cy="${y(v)}" r="4.5"><title>${fmt(v)}</title></circle>`);
+      q("#flChart").innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Calls against n on a log scale: plain recursion grows exponentially, memoisation and bottom-up grow in a straight line">${g}</svg>`;
+    }
+    function counter() {
+      const n = +q("#flRange").value;
+      q("#flN").textContent = n;
+      q("#flNaive").textContent = fmt(naive[n]);
+      q("#flMemo").textContent = fmt(memoCalls(n));
+      q("#flMemoSub").textContent = n >= 2 ? `calls (${n - 2} memo hit${n - 2 === 1 ? "" : "s"})` : "calls";
+      q("#flBottom").textContent = fmt(loopSteps(n));
+      const ratio = naive[n] / memoCalls(n);
+      q("#flNote").innerHTML = `fib(${n}) = <b>${fmt(fibv[n])}</b>. Plain recursion makes <b>${ratio >= 10 ? fmt(Math.round(ratio)) : ratio.toFixed(1)}×</b> as many calls as memoisation${n >= 25 ? " (and it keeps multiplying by about 1.6 for every +1 in n)" : ""}.`;
+      chart(n);
+    }
+    q("#flRange").addEventListener("input", counter);
+    counter();
+
+    // ----- 3: recursion tree -----
+    let mode = "naive", nodes = [], order = [], pos = 0, timer = null;
+    function buildTree(n) {
+      nodes = []; order = [];
+      const seen = new Set(), memo = new Set();
+      let leaf = 0;
+      function go(k, depth) {
+        const node = { k, depth, kids: [], id: nodes.length }; nodes.push(node); order.push(node);
+        if (mode === "memo" && memo.has(k)) { node.kind = "hit"; node.val = fibv[k]; }
+        else {
+          node.kind = k < 2 ? "base" : "calc";
+          if (mode === "naive" && seen.has(k)) node.rep = true;
+          seen.add(k);
+          if (k >= 2) { node.kids.push(go(k - 1, depth + 1)); node.kids.push(go(k - 2, depth + 1)); }
+          node.val = fibv[k]; memo.add(k);
+        }
+        if (!node.kids.length) node.x = leaf++;
+        else node.x = (node.kids[0].x + node.kids[node.kids.length - 1].x) / 2;
+        return node;
+      }
+      go(n, 0);
+      return leaf;
+    }
+    function drawTree() {
+      const n = +q("#flTreeN").value, leaves = buildTree(n), depth = Math.max(...nodes.map(d => d.depth));
+      const gx = 64, gy = 64, padX = 34, padY = 26, W = Math.max(leaves - 1, 1) * gx + padX * 2, H = depth * gy + padY * 2;
+      const X = d => padX + d.x * gx, Y = d => padY + d.depth * gy;
+      const visited = new Set(order.slice(0, pos).map(d => d.id)), now = pos ? order[pos - 1].id : -1;
+      let g = "";
+      nodes.forEach(d => d.kids.forEach(c => g += `<line class="edge${visited.has(c.id) ? " on" : ""}" x1="${X(d)}" y1="${Y(d)}" x2="${X(c)}" y2="${Y(c)}"/>`));
+      nodes.forEach(d => {
+        const cls = ["nd", d.kind, d.rep ? "rep" : "", visited.has(d.id) ? "on" : "", d.id === now ? "now" : ""].join(" ");
+        g += `<g class="${cls}"><rect x="${X(d) - 26}" y="${Y(d) - 14}" width="52" height="28" rx="8"/><text x="${X(d)}" y="${Y(d) + 4}" text-anchor="middle">f(${d.k})</text>` +
+          (visited.has(d.id) ? `<text class="val" x="${X(d)}" y="${Y(d) + 27}" text-anchor="middle">${d.kind === "hit" ? "✓ " : ""}${d.val}</text>` : "") + `</g>`;
+      });
+      q("#flTree").innerHTML = `<svg viewBox="0 0 ${W} ${H + 8}" style="max-width:${W * 1.15}px" role="img" aria-label="Recursion tree for fib(${n})">${g}</svg>`;
+      q("#flCalls").textContent = pos;
+      const hits = nodes.filter(d => d.kind === "hit").length;
+      q("#flCallsOf").textContent = `of ${order.length}` + (mode === "memo" ? ` (${order.length - hits} computed + ${hits} hits)` : ` (only ${n + 1} different values)`);
+      const cur = pos ? order[pos - 1] : null;
+      q("#flLast").textContent = cur ? `· now calling fib(${cur.k})${cur.kind === "hit" ? ": found in memo" : cur.rep ? ": already worked out before!" : cur.kind === "base" ? ": base case" : ""}` : "";
+      q("#flStep").disabled = pos >= order.length;
+    }
+    function stop() { clearInterval(timer); timer = null; q("#flPlay").textContent = "Play"; }
+    function resetTree() { stop(); pos = 0; drawTree(); }
+    el.querySelectorAll("[data-mode]").forEach(b => b.addEventListener("click", () => {
+      mode = b.dataset.mode; el.querySelectorAll("[data-mode]").forEach(x => x.setAttribute("aria-pressed", x === b ? "true" : "false")); resetTree();
+    }));
+    q("#flTreeN").addEventListener("change", resetTree);
+    q("#flReset").addEventListener("click", resetTree);
+    q("#flStep").addEventListener("click", () => { stop(); if (pos < order.length) { pos++; drawTree(); } });
+    q("#flPlay").addEventListener("click", () => {
+      if (timer) return stop();
+      if (pos >= order.length) pos = 0;
+      q("#flPlay").textContent = "Pause";
+      timer = setInterval(() => { if (!el.isConnected || pos >= order.length) return stop(); pos++; drawTree(); }, 650);
+    });
+    drawTree();
+
+    // ----- 4: bottom-up table -----
+    let tpos = 1, ttimer = null;  // tpos = last filled index
+    function drawTab() {
+      const m = +q("#flTabN").value;
+      let cells = "";
+      for (let i = 0; i <= m; i++) {
+        const filled = i <= tpos, cls = ["cell", filled ? "on" : "", i === tpos && tpos >= 2 ? "now" : "", tpos >= 2 && (i === tpos - 1 || i === tpos - 2) ? "src" : ""].join(" ");
+        cells += `<div class="${cls}"><small>dp[${i}]</small><b>${filled ? fibv[i] : "·"}</b></div>`;
+      }
+      q("#flTab").innerHTML = cells;
+      q("#flTSteps").textContent = Math.max(0, tpos - 1);
+      q("#flTEq").innerHTML = tpos >= 2 ? `· dp[${tpos}] = dp[${tpos - 1}] + dp[${tpos - 2}] = ${fibv[tpos - 1]} + ${fibv[tpos - 2]} = <b>${fibv[tpos]}</b>` : "· start: dp[0] = 0 and dp[1] = 1 are the base cases";
+      q("#flTStep").disabled = tpos >= m;
+    }
+    function tstop() { clearInterval(ttimer); ttimer = null; q("#flTPlay").textContent = "Play"; }
+    function treset() { tstop(); tpos = 1; drawTab(); }
+    q("#flTabN").addEventListener("change", treset);
+    q("#flTReset").addEventListener("click", treset);
+    q("#flTStep").addEventListener("click", () => { tstop(); if (tpos < +q("#flTabN").value) { tpos++; drawTab(); } });
+    q("#flTPlay").addEventListener("click", () => {
+      if (ttimer) return tstop();
+      if (tpos >= +q("#flTabN").value) tpos = 1;
+      q("#flTPlay").textContent = "Pause";
+      ttimer = setInterval(() => { if (!el.isConnected || tpos >= +q("#flTabN").value) return tstop(); tpos++; drawTab(); }, 800);
+    });
+    drawTab();
+  }
+
   // ---------- lesson search ----------
   const plain = s => String(s || "").replace(/```\w*\n?/g, " ").replace(/[*`#>|]+/g, " ").replace(/\s+/g, " ").trim();
   let lessonText = null;   // id -> plain searchable text of the whole lesson, built on first search
@@ -480,6 +661,7 @@
       ${t.qa && t.qa.length ? `<div class="panel"><h4>Check yourself (${t.qa.length} questions)</h4><div class="qa">${t.qa.map(([q, a], i) => `<details><summary><b>${i + 1}.</b> ${inline(q)}</summary><div class="prose">${md(a)}</div></details>`).join("")}</div></div>` : ""}
       <label class="understood"><input type="checkbox" class="chk" id="readChk" ${state.read[t.id] ? "checked" : ""}> I understand this topic</label>
       <div class="topicnav">${prev ? `<button class="btn ghost" data-t="${prev.id}">← ${esc(prev.title)}</button>` : "<span></span>"}${next ? `<button class="btn ghost" data-t="${next.id}">${esc(next.title)} →</button>` : ""}</div>`;
+    mountWidgets($("topicBody"));
     $("learnList").hidden = true; $("topicPage").hidden = false;
     window.scrollTo(0, 0);
   }
