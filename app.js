@@ -160,7 +160,7 @@
   function metaExtra(x) {
     let h = "";
     if (x.kind === "LeetCode") {
-      h += `<span class="tag ${x.lcStatus === "Accepted" ? "ok" : "bad"}">${esc(x.lcStatus)} · ${x.attempts} ${x.attempts === 1 ? "try" : "tries"} · ${fmtDate(x.date)}</span>`;
+      h += x.attempts ? `<span class="tag ${x.lcStatus === "Accepted" ? "ok" : "bad"}">${esc(x.lcStatus)} · ${x.attempts} ${x.attempts === 1 ? "try" : "tries"} · ${fmtDate(x.date)}</span>` : `<span class="tag">${esc(x.lcStatus || "Not tried yet")} · added ${fmtDate(x.date)}</span>`;
       if (x.dup.length) h += `<span class="tag dup">Duplicate of course #${x.dup.join(", #")}</span>`;
     } else if (x.kind === "Mine") {
       if (x.lc) h += `<span class="tag">LC ${x.lc}</span>`;
