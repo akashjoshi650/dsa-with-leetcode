@@ -3,7 +3,7 @@
   // ---------- state ----------
   let Q = [], TOPICS = [], REPO_MINE = [], ROADMAP = { phases: [], lcNames: {} };
   let state = { solved: {}, star: {}, read: {}, custom: [] };
-  let revealed = {}, cur = null, tab = "hints", view = "practice", openTopic = null, mode = "view";
+  let revealed = {}, cur = null, tab = "problem", view = "practice", openTopic = null, mode = "view";
   const filt = { q: "", topic: "", diff: "", kind: "", status: "" };
   const $ = id => document.getElementById(id);
   const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -121,7 +121,8 @@
     return {
       id: c.id, kind: "Mine", title: c.title || "Untitled", lc: c.lc ? +c.lc : null, diff: c.diff || "Medium", topic: c.topic || "Other",
       hints: Array.isArray(c.hints) ? c.hints : String(c.hints || "").split("\n").map(s => s.trim()).filter(Boolean),
-      pseudo: c.pseudo || "", code: c.code || "", notes: c.notes || "", link: c.link || "", date: c.date || "", fromRepo: !!c.fromRepo
+      pseudo: c.pseudo || "", code: c.code || "", explain: c.explain || "", statement: c.statement || "",
+      notes: c.notes || "", link: c.link || "", date: c.date || "", fromRepo: !!c.fromRepo
     };
   }
   let BASE = [];
@@ -232,7 +233,7 @@
     const q = Q.find(x => x.id === id); if (!q) return;
     cur = q; mode = "view";
     revealed[id] = revealed[id] || { hints: 0, pseudo: false, code: false, explain: false };
-    if (!keepTab) tab = "hints";
+    if (!keepTab) tab = "problem";
     $("dTabs").hidden = false; $("dFoot").hidden = false;
     $("dEyebrow").textContent = q.kind === "LeetCode" ? `LeetCode ${q.lc} · your practice history` : q.kind === "Mine" ? (q.fromRepo ? "Your question · saved in the repo" : "Your question · saved on this device") : `Exercise ${q.n} · ${secOf(q.n)}`;
     $("dTitle").textContent = q.title;
@@ -252,7 +253,10 @@
     document.querySelectorAll("#dTabs button").forEach(b => b.setAttribute("aria-selected", b.dataset.tab === tab));
     const r = revealed[cur.id], b = $("dBody");
     const notes = cur.notes ? `<div class="notes"><b>My notes</b>\n${esc(cur.notes)}</div>` : "";
-    if (tab === "hints") {
+    if (tab === "problem") {
+      if (!cur.statement) { b.innerHTML = `<p class="note">No problem statement written for this one yet.${cur.kind === "Mine" && !cur.fromRepo ? " Use Edit to add one." : ""}</p>`; return; }
+      b.innerHTML = `<div class="prose statement">${md(cur.statement)}</div><p class="note">Ready? Try it yourself, then use Hints if you get stuck.</p>`;
+    } else if (tab === "hints") {
       if (!cur.hints.length) { b.innerHTML = `<p class="note">No hints written for this one yet.${cur.kind === "Mine" && !cur.fromRepo ? " Use Edit to add some." : ""}</p>`; return; }
       const shown = cur.hints.slice(0, r.hints);
       b.innerHTML = (shown.length ? `<ol class="hints">${shown.map((h, i) => `<li><b>${i + 1}</b><span>${esc(h)}</span></li>`).join("")}</ol>` : "") +
@@ -313,7 +317,7 @@
   // ---------- add / edit form ----------
   function openForm(existing) {
     mode = "form"; cur = existing || null;
-    const c = existing || { title: "", lc: "", diff: "Medium", topic: "", link: "", hints: [], pseudo: "", code: "", notes: "" };
+    const c = existing || { title: "", lc: "", diff: "Medium", topic: "", link: "", statement: "", hints: [], pseudo: "", code: "", notes: "" };
     $("dEyebrow").textContent = existing ? "Edit your question" : "Add a question you solved";
     $("dTitle").textContent = existing ? existing.title : "New question";
     $("dMeta").innerHTML = ""; $("dTabs").hidden = true; $("dFoot").hidden = true;
@@ -326,6 +330,7 @@
       </div>
       <label>Topic <input id="f-topic" list="f-topics" placeholder="Two pointers" value="${esc(c.topic)}"><datalist id="f-topics">${topicOpts.map(t => `<option value="${esc(t)}">`).join("")}</datalist></label>
       <label>Link (optional) <input id="f-link" type="url" placeholder="https://leetcode.com/problems/3sum/" value="${esc(c.link)}"></label>
+      <label>Problem statement (Markdown: - lists, \`\`\`text examples) <textarea id="f-statement" style="min-height:120px;font-family:var(--body)" placeholder="Given an array of numbers and a target, return the indices of the two numbers that add up to the target.\n\n\`\`\`text\nInput:  nums = [2, 7, 11, 15], target = 9\nOutput: [0, 1]\n\`\`\`">${esc(c.statement || "")}</textarea></label>
       <label>Hints, one per line <textarea id="f-hints" placeholder="Sort the array first.\nFix one number, then use two pointers on the rest.">${esc((c.hints || []).join("\n"))}</textarea></label>
       <label>Pseudocode <textarea id="f-pseudo">${esc(c.pseudo)}</textarea></label>
       <label>Python solution <textarea id="f-code" style="min-height:160px">${esc(c.code)}</textarea></label>
@@ -351,6 +356,7 @@
       const id = existing ? existing.id : "u" + Date.now().toString(36);
       const rec = {
         id, title, lc: lcv ? +lcv : null, diff: $("f-diff").value, topic: $("f-topic").value.trim() || "Other", link,
+        statement: $("f-statement").value.replace(/\s+$/, ""),
         hints: $("f-hints").value.split("\n").map(s => s.trim()).filter(Boolean),
         pseudo: $("f-pseudo").value.replace(/\s+$/, ""), code: $("f-code").value.replace(/\s+$/, ""), explain: $("f-explain").value.replace(/\s+$/, ""), notes: $("f-notes").value.trim(),
         date: existing && existing.date ? existing.date : new Date().toISOString().slice(0, 10), updated: Date.now()
