@@ -2,7 +2,7 @@
 
 A small offline-first web app (PWA) for practising data structures and algorithms in Python.
 
-- **Practice**: all 108 coding exercises from the Udemy course *Data Structures & Algorithms in Python*, my LeetCode practice history, and questions I add myself. Each one has hints (revealed one at a time), pseudocode and a full Python solution. Duplicates between the course and LeetCode are cross-linked.
+- **Practice**: all 108 coding exercises from the Udemy course *Data Structures & Algorithms in Python*, my LeetCode practice history, and questions I add myself. Each one opens on a Problem tab with the full problem statement and examples, then has hints (revealed one at a time), pseudocode and a full Python solution. Duplicates between the course and LeetCode are cross-linked.
 - **Learn**: 56 beginner-friendly lessons for quick revision: Python fundamentals and OOP A to Z, plus every topic from both courses (*DSA in Python* and *In-Depth DSA using Python*) plus the extra patterns that show up in contests: two pointers, sliding window, prefix sums, intervals, tries, union-find, topological sort, DP, backtracking and more. Each topic has a complexity table, Python code, common mistakes, step-by-step traces, pro tips, self-check questions and links to practice questions.
 - **Guide**: a 14-phase roadmap from beginner to advanced that shows where you stand (what to watch in each course, what to read, what to practise here and on LeetCode, and when you are ready to move on), plus how to use the app and add your own questions.
 
@@ -37,6 +37,7 @@ Each entry looks like this:
   "diff": "Medium",
   "topic": "Two pointers",
   "link": "https://leetcode.com/problems/3sum/",
+  "statement": "Return all unique triplets in nums that add up to 0.\n\n```text\nnums = [-1, 0, 1, 2, -1, -4]  ->  [[-1, -1, 2], [-1, 0, 1]]\n```",
   "hints": ["Sort the array first.", "Fix one number, then two-pointer the rest."],
   "pseudo": "sort nums\nfor each i: two pointers on i+1..end",
   "code": "class Solution:\n    def threeSum(self, nums): ...",
@@ -45,7 +46,7 @@ Each entry looks like this:
 }
 ```
 
-`id` must be unique and should start with `u`. `diff` is `Easy`, `Medium` or `Hard`.
+`id` must be unique and should start with `u`. `statement` is optional Markdown shown on the Problem tab. `diff` is `Easy`, `Medium` or `Hard`.
 
 ## Files
 

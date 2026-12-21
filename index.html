@@ -93,8 +93,8 @@ aside.drawer{position:fixed;top:0;right:0;bottom:0;width:min(720px,100%);backgro
 .x{font:inherit;font-size:22px;background:none;border:0;color:var(--muted);cursor:pointer;padding:0 4px;line-height:1}
 .dmeta{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:13px}
 .dmeta a{color:var(--accent)}
-.tabs{display:flex;gap:4px;padding:10px 20px 0;border-bottom:1px solid var(--line)}
-.tabs button{font:inherit;font-size:14px;font-weight:600;background:none;border:0;border-bottom:2px solid transparent;color:var(--muted);padding:8px 12px;cursor:pointer}
+.tabs{display:flex;gap:4px;padding:10px 20px 0;border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:none}
+.tabs button{flex:none;font:inherit;font-size:14px;font-weight:600;background:none;border:0;border-bottom:2px solid transparent;color:var(--muted);padding:8px 12px;cursor:pointer}
 .tabs button[aria-selected=true]{color:var(--fg);border-bottom-color:var(--accent)}
 .tabs button .lvl{font-family:var(--mono);font-size:10px;color:var(--muted);margin-left:4px}
 .db{flex:1;overflow:auto;padding:20px}
@@ -439,7 +439,8 @@ code,pre,kbd,samp,.codebox,.diagram{font-variant-ligatures:none;font-feature-set
     <div class="dmeta" id="dMeta"></div>
   </div>
   <div class="tabs" role="tablist" id="dTabs">
-    <button role="tab" data-tab="hints" aria-selected="true">Hints<span class="lvl">1</span></button>
+    <button role="tab" data-tab="problem" aria-selected="true">Problem</button>
+    <button role="tab" data-tab="hints" aria-selected="false">Hints<span class="lvl">1</span></button>
     <button role="tab" data-tab="pseudo" aria-selected="false">Pseudocode<span class="lvl">2</span></button>
     <button role="tab" data-tab="code" aria-selected="false">Solution<span class="lvl">3</span></button>
     <button role="tab" data-tab="explain" aria-selected="false">Explanation<span class="lvl">4</span></button>
