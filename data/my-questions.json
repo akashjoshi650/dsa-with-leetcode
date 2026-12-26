@@ -17,5 +17,24 @@
     "code": "class Solution:\n    def findMaxAverage(self, nums: List[int], k: int) -> float:\n        window = sum(nums[:k])          # first window\n        best = window\n        for i in range(k, len(nums)):\n            window += nums[i] - nums[i - k]   # add the new one, drop the old one\n            best = max(best, window)\n        return best / k",
     "notes": "Keep the current window and the best sum in separate variables. O(n) time, O(1) extra space (the slice in the first line uses O(k)).",
     "date": "2026-12-26"
+  },
+  {
+    "id": "u-118-pascals-triangle",
+    "title": "118. Pascal's Triangle",
+    "lc": 118,
+    "diff": "Easy",
+    "topic": "Dynamic Programming",
+    "link": "https://leetcode.com/problems/pascals-triangle/",
+    "statement": "Given an integer `numRows`, return the first `numRows` rows of Pascal's triangle. Each number is the sum of the two numbers directly above it.\n\n```text\nnumRows = 5  ->  [[1], [1,1], [1,2,1], [1,3,3,1], [1,4,6,4,1]]\nnumRows = 1  ->  [[1]]\n```\n\n- `1 <= numRows <= 30`",
+    "hints": [
+      "Build the triangle one row at a time.",
+      "Every row starts and ends with 1.",
+      "Each middle value is prev[i] + prev[i + 1].",
+      "Loop i over range(len(prev) - 1)."
+    ],
+    "pseudo": "rows = [[1]]\nrepeat numRows - 1 times:\n    prev = last row\n    row = [1]\n    for i from 0 to len(prev) - 2:\n        append prev[i] + prev[i+1] to row\n    append 1 to row\n    append row to rows\nreturn rows",
+    "code": "class Solution:\n    def generate(self, numRows: int) -> List[List[int]]:\n        rows = [[1]]\n        for _ in range(numRows - 1):\n            prev = rows[-1]\n            row = [1]\n            for i in range(len(prev) - 1):\n                row.append(prev[i] + prev[i + 1])   # two neighbours above\n            row.append(1)\n            rows.append(row)\n        return rows",
+    "notes": "DP: each row is built from the previous one, so no sum is recomputed. O(numRows^2) time.",
+    "date": "2026-12-26"
   }
 ]
