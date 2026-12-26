@@ -1,1 +1,21 @@
-[]
+[
+  {
+    "id": "u-643-max-average-subarray",
+    "title": "643. Maximum Average Subarray I",
+    "lc": 643,
+    "diff": "Easy",
+    "topic": "Sliding window",
+    "link": "https://leetcode.com/problems/maximum-average-subarray-i/",
+    "statement": "Given an integer array `nums` and an integer `k`, find the contiguous subarray of length exactly `k` with the largest average, and return that average.\n\n```text\nnums = [1, 12, -5, -6, 50, 3], k = 4  ->  12.75\nnums = [5], k = 1                     ->  5.0\n```\n\n- `1 <= k <= len(nums) <= 10^5`\n- `-10^4 <= nums[i] <= 10^4`",
+    "hints": [
+      "k is fixed, so the largest sum gives the largest average. Divide once, at the end.",
+      "Two neighbouring windows share all but two numbers.",
+      "Add the number entering, subtract nums[i - k], the one leaving.",
+      "Start best from the first window's sum, not 0: every sum can be negative."
+    ],
+    "pseudo": "window = sum of first k numbers\nbest = window\nfor i from k to n-1:\n    window = window + nums[i] - nums[i-k]\n    best = max(best, window)\nreturn best / k",
+    "code": "class Solution:\n    def findMaxAverage(self, nums: List[int], k: int) -> float:\n        window = sum(nums[:k])          # first window\n        best = window\n        for i in range(k, len(nums)):\n            window += nums[i] - nums[i - k]   # add the new one, drop the old one\n            best = max(best, window)\n        return best / k",
+    "notes": "Keep the current window and the best sum in separate variables. O(n) time, O(1) extra space (the slice in the first line uses O(k)).",
+    "date": "2026-12-26"
+  }
+]
